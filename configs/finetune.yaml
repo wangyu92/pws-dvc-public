@@ -1,0 +1,119 @@
+# PWS-DVC Fine-tuning Configuration
+# Reference: Paper Section IV.A.3 (Implementation Details)
+
+# Model Architecture
+model:
+  d_model: 512
+  nhead: 8
+  num_encoder_layers: 8
+  num_decoder_layers: 8
+  dim_feedforward: 2048
+  dropout: 0.1
+  max_video_len: 500  # Longer videos in ActivityNet
+  max_caption_len: 50
+  vocab_size: 10000  # Will be set from tokenizer
+  
+  # Anchor settings
+  num_anchors: 15
+  anchor_widths: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  anchor_centers: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+
+# Video Features
+video:
+  feature_dim: 4096  # C3D fc6 features
+  
+# Pretrained Model
+pretrained:
+  checkpoint: checkpoints/pretrain/best.pt
+  load_event_captioning: true
+  freeze_event_captioning: false  # Fine-tune both modules
+
+# Training Configuration
+training:
+  # Optimizer (separate for each module)
+  optimizer: adamw
+  learning_rate: 1.0e-4  # Lower than pretraining
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  
+  # No warmup for fine-tuning
+  scheduler: constant
+  
+  # Training settings
+  batch_size: 8
+  max_epochs: 30
+  grad_clip: 1.0
+  accumulation_steps: 1
+  
+  # Alternating training
+  alternate_training: true
+  
+  # Loss weights
+  caption_loss_weight: 1.0
+  localization_loss_weight: 1.0
+
+# Data Configuration
+data:
+  dataset: activitynet_captions
+  train_split: train
+  val_split: val_1  # ActivityNet has val_1 and val_2
+  
+  # Paths (relative to project root)
+  features_dir: data/activitynet/c3d_features
+  captions_file: data/activitynet/captions/train.json
+  val_captions_file: data/activitynet/captions/val_1.json
+  
+  # Data loading
+  num_workers: 4
+  pin_memory: true
+
+# Tokenizer (use same as pretraining)
+tokenizer:
+  type: simple
+  vocab_size: 10000
+  max_length: 50
+  pad_token: <pad>
+  unk_token: <unk>
+  bos_token: <bos>
+  eos_token: <eos>
+  vocab_file: checkpoints/pretrain/vocab.json
+
+# Inference
+inference:
+  num_random_anchors: 15  # Nr in paper
+  tiou_threshold: 0.5  # For filtering events
+  max_events: 10
+
+# Evaluation
+evaluation:
+  metrics: [meteor, cider, rouge, bleu, soda]
+  tiou_thresholds: [0.1, 0.3, 0.5]
+  eval_every_epochs: 1
+
+# Checkpointing
+checkpoint:
+  save_dir: checkpoints/finetune
+  save_every_epochs: 5
+  save_best: true
+  metric: meteor  # Primary metric for model selection
+  mode: max
+
+# Logging
+logging:
+  log_dir: logs/finetune
+  log_every_steps: 50
+  use_tensorboard: true
+  use_wandb: false
+  wandb_project: pws-dvc
+  wandb_entity: null
+
+# Device
+device:
+  cuda: true
+  gpu_id: 0
+  mixed_precision: true
+
+# Reproducibility
+seed: 42
+deterministic: true

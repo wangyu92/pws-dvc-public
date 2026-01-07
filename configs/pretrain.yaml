@@ -1,0 +1,97 @@
+# PWS-DVC Pretraining Configuration
+# Reference: Paper Section IV.A.3 (Implementation Details)
+
+# Model Architecture
+model:
+  d_model: 512
+  nhead: 8
+  num_encoder_layers: 8
+  num_decoder_layers: 8
+  dim_feedforward: 2048
+  dropout: 0.1
+  max_video_len: 100
+  max_caption_len: 30
+  vocab_size: 10000  # Will be set from tokenizer
+
+# Video Features
+video:
+  feature_dim: 4096  # C3D fc6 features
+  num_frames: 16  # Non-overlapped frames
+  
+# Training Configuration
+training:
+  # Optimizer
+  optimizer: adamw
+  learning_rate: 5.0e-4
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  
+  # Scheduler (Cosine with warmup)
+  scheduler: cosine_warmup
+  warmup_steps: 1000
+  
+  # Training settings
+  batch_size: 8
+  max_epochs: 50
+  grad_clip: 1.0
+  accumulation_steps: 1
+  
+  # Early stopping
+  patience: 10
+  min_delta: 0.001
+
+# Data Configuration
+data:
+  dataset: msrvtt
+  train_split: train
+  val_split: val
+  
+  # Paths (relative to project root)
+  features_dir: data/msrvtt/c3d_features
+  captions_file: data/msrvtt/train_val_videodatainfo.json
+  
+  # Data loading
+  num_workers: 4
+  pin_memory: true
+  
+  # Augmentation
+  temporal_augmentation: true
+  augmentation_factor: 5  # 200K -> 1M samples
+
+# Tokenizer
+tokenizer:
+  type: simple  # or 'bert', 'gpt2'
+  vocab_size: 10000
+  max_length: 30
+  pad_token: <pad>
+  unk_token: <unk>
+  bos_token: <bos>
+  eos_token: <eos>
+
+# Checkpointing
+checkpoint:
+  save_dir: checkpoints/pretrain
+  save_every_epochs: 5
+  save_best: true
+  metric: val_loss
+  mode: min
+
+# Logging
+logging:
+  log_dir: logs/pretrain
+  log_every_steps: 100
+  use_tensorboard: true
+  use_wandb: false
+  wandb_project: pws-dvc
+  wandb_entity: null
+
+# Device
+device:
+  cuda: true
+  gpu_id: 0
+  mixed_precision: true
+
+# Reproducibility
+seed: 42
+deterministic: true

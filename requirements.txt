@@ -1,0 +1,47 @@
+# Core Deep Learning
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.24.0
+
+# NLP and Text Processing
+transformers>=4.30.0
+nltk>=3.8.0
+sentencepiece>=0.1.99
+
+# Evaluation Metrics
+pycocoevalcap>=1.2
+
+# Video Processing
+opencv-python>=4.8.0
+decord>=0.6.0
+av>=10.0.0
+
+# Training and Logging
+tensorboard>=2.13.0
+wandb>=0.15.0
+tqdm>=4.65.0
+
+# Configuration Management
+omegaconf>=2.3.0
+hydra-core>=1.3.0
+pyyaml>=6.0
+
+# Scientific Computing
+scipy>=1.10.0
+scikit-learn>=1.2.0
+pandas>=2.0.0
+
+# Testing
+pytest>=7.3.0
+pytest-cov>=4.1.0
+
+# Code Quality
+black>=23.3.0
+isort>=5.12.0
+flake8>=6.0.0
+mypy>=1.3.0
+
+# Utilities
+h5py>=3.8.0
+lmdb>=1.4.0
+einops>=0.6.1

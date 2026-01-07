@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  pws-dvc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pws-dvc:latest
+    container_name: pws-dvc-dev
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - CUDA_VISIBLE_DEVICES=0
+      - PYTHONPATH=/workspace
+      - TOKENIZERS_PARALLELISM=false
+    volumes:
+      - .:/workspace
+      - ./data:/workspace/data
+      - ./checkpoints:/workspace/checkpoints
+      - ./logs:/workspace/logs
+    working_dir: /workspace
+    shm_size: '16gb'
+    stdin_open: true
+    tty: true
+    ports:
+      - "6006:6006"  # TensorBoard
+    command: /bin/bash
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  data:
+  checkpoints:
+  logs:
